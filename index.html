@@ -1,509 +1,1290 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wallet Passes Generator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #1f2937; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
-        
-        /* Color input style */
-        input[type="color"] {
-            -webkit-appearance: none; border: none; width: 40px; height: 40px;
-            border-radius: 50%; cursor: pointer;
-        }
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV/TSV/TXT ⇄ SQL Converter</title>
+  <style>
+    :root {
+      --bg-page: #111625;
+      --bg-card: #182032;
+      --border-card: #263147;
+      --bg-dropzone: #1f293a;
+      --bg-dropzone-hover: #253146;
+      --border-dashed: #4a5568;
+      --bg-btn: #252e42;
+      --border-btn: #38445c;
+      --bg-btn-hover: #2e3952;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-disabled: #1e3a73;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-disabled: #64748b;
+      --link-blue: #3b82f6;
+      --badge-bg: #1e3a8a;
+      --badge-text: #93c5fd;
+    }
 
-        /* Card flip animation */
-        .pass-container {
-            perspective: 1000px;
-        }
-        .pass-flipper {
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.6s;
-        }
-        .pass-container.is-flipped .pass-flipper {
-            transform: rotateY(180deg);
-        }
-        .pass-face {
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-        .pass-front {
-            z-index: 2;
-            transform: rotateY(0deg);
-        }
-        .pass-back {
-            transform: rotateY(180deg);
-        }
-    </style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Armenian", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      background-color: var(--bg-btn);
+      color: var(--text-muted);
+      border: 1px solid var(--border-btn);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      background-color: var(--bg-btn-hover);
+      color: var(--text-main);
+    }
+
+    .mode-tab.active {
+      background-color: var(--primary);
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-page);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border-card);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dropzone {
+      background-color: var(--bg-dropzone);
+      border: 1.5px dashed var(--border-dashed);
+      border-radius: 12px;
+      padding: 44px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      background-color: var(--bg-dropzone-hover);
+      border-color: var(--primary);
+    }
+
+    .upload-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .dropzone-main-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .dropzone-link {
+      color: var(--link-blue);
+      font-weight: 600;
+    }
+
+    .dropzone-sub-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .file-info {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .format-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .format-btn {
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      border-radius: 10px;
+      padding: 15px 12px;
+      color: var(--text-main);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .format-btn:hover {
+      background-color: var(--bg-btn-hover);
+      border-color: #4b5b7a;
+    }
+
+    .format-btn.active {
+      background-color: var(--primary);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px #60a5fa;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .convert-btn {
+      flex: 1;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .convert-btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .convert-btn:disabled {
+      background-color: var(--primary-disabled);
+      color: var(--text-disabled);
+      cursor: not-allowed;
+    }
+
+    .clear-btn {
+      padding: 16px 22px;
+      border-radius: 10px;
+      border: 1px solid var(--border-btn);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: var(--bg-btn);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .clear-btn:hover {
+      background-color: var(--bg-btn-hover);
+      border-color: #4b5b7a;
+    }
+
+    .result-box {
+      margin-top: 22px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--bg-btn-hover);
+    }
+
+    .action-btn.primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .action-btn.primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .result-preview {
+      width: 100%;
+      min-height: 170px;
+      max-height: 300px;
+      background-color: #0d121d;
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 12px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: #f87171;
+      display: none;
+    }
+
+    .status-msg.visible {
+      display: block;
+    }
+
+    .error-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(8, 12, 22, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .error-modal-overlay.visible {
+      display: flex;
+    }
+
+    .error-modal {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-card);
+      border: 1px solid #ef4444;
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .error-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background-color: rgba(239, 68, 68, 0.14);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .error-modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+
+    .error-modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .error-modal-close:hover {
+      color: var(--text-main);
+    }
+
+    .error-modal-body {
+      padding: 18px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .error-modal-footer {
+      padding: 0 18px 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .error-modal-btn {
+      background-color: #ef4444;
+      border: none;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .error-modal-btn:hover {
+      background-color: #dc2626;
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        padding: 20px 16px;
+      }
+
+      .format-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .format-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .format-grid,
+      .format-grid.cols-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .mode-tabs {
+        width: 100%;
+      }
+
+      .mode-tab {
+        flex: 1;
+        text-align: center;
+      }
+
+      .cta-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
-<body class="bg-gray-900 text-white antialiased">
-
-    <!-- Main Container -->
-    <div class="flex flex-col lg:flex-row h-screen overflow-hidden">
-
-        <!-- Left Panel: Controls -->
-        <div class="w-full lg:w-1/3 xl:w-1/4 bg-gray-800 p-6 overflow-y-auto">
-            <header class="mb-8">
-                <h1 class="text-2xl font-bold text-white">Wallet Passes Generator</h1>
-                <p class="text-sm text-gray-400 mt-1">Անհատականացրեք ձեր քարտը</p>
-            </header>
-
-            <!-- Form Controls -->
-            <div class="space-y-6">
-                <!-- Appearance Section -->
-                <div>
-                    <h2 class="text-lg font-semibold border-b border-gray-700 pb-2 mb-4">Տեսք</h2>
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <label for="logo-text" class="text-sm font-medium text-gray-300">Ընկերության անվանում</label>
-                            <input type="text" id="logo-text" value="Coffee Cup" class="w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Օր.՝ Coffee House">
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <label class="text-sm font-medium text-gray-300">Ֆոնի գույն</label>
-                            <input type="color" id="bg-color" value="#72BF44">
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <label class="text-sm font-medium text-gray-300">Տեքստի գույն</label>
-                            <input type="color" id="text-color" value="#f6f8fa">
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <label class="text-sm font-medium text-gray-300">Պիտակի գույն</label>
-                            <input type="color" id="label-color" value="#141f23">
-                        </div>
-                        <div>
-                            <label for="logo-upload" class="block mb-2 text-sm font-medium text-gray-300">Տարբերանշան (Logo)</label>
-                            <input type="file" id="logo-upload" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Primary Fields Section -->
-                <div>
-                    <h2 class="text-lg font-semibold border-b border-gray-700 pb-2 mb-4">Առջևի դաշտեր</h2>
-                    <div class="space-y-4">
-                        <!-- <div>
-                            <label for="primary-label" class="text-sm font-medium text-gray-300">Քարտապան</label>
-                            <input type="text" id="primary-label" value="Անուն" class="mt-1 w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5">
-                        </div> -->
-                        <div>
-                            <label for="primary-value" class="text-sm font-medium text-gray-300">Անուն Ազգանուն</label>
-                            <input type="text" id="primary-value" value="Անուն Ազգանուն" class="mt-1 w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5">
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <input type="text" value="Քարտի համար" class="secondary-label w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Երկրորդական պիտակ">
-                            <input type="text" value="ai-123456" class="secondary-value w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Երկրորդական արժեք">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Back Fields Section -->
-                <div>
-                    <h2 class="text-lg font-semibold border-b border-gray-700 pb-2 mb-4">Հետևի դաշտեր</h2>
-                    <div id="back-fields-container" class="space-y-4">
-                         <div class="flex items-center space-x-2">
-                            <input type="text" value="Կայք" class="back-label w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Պիտակ">
-                            <input type="text" value="https://aiqezban.ai" class="back-value w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Արժեք">
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <input type="text" value="Հեռախոս" class="back-label w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Պիտակ">
-                            <input type="text" value="+374 88 100100" class="back-value w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5" placeholder="Արժեք">
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Barcode Section -->
-                <div>
-                    <h2 class="text-lg font-semibold border-b border-gray-700 pb-2 mb-4">Շտրիխ կոդ</h2>
-                    <div class="space-y-4">
-                         <select id="barcode-type" class="w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5">
-                            <option value="PKBarcodeFormatQR">QR կոդ</option>
-                            <option value="PKBarcodeFormatPDF417">PDF417</option>
-                            <option value="PKBarcodeFormatAztec">Aztec կոդ</option>
-                            <option value="PKBarcodeFormatCode128">Կոդ 128</option>
-                        </select>
-                        <input type="text" id="barcode-value" value="https://aiqezban.ai" class="w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg p-2.5">
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="mt-8 space-y-3">
-                 <button id="apple-wallet-btn" class="w-full bg-black hover:bg-gray-800 text-white font-bold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center space-x-2">
-                    <i class="fab fa-apple"></i>
-                    <span>Ավելացնել Apple Wallet-ում</span>
-                </button>
-                 <button id="google-wallet-btn" class="w-full bg-white hover:bg-gray-200 text-black font-bold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center space-x-2">
-                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.6 7.22a2.23 2.23 0 0 0-1.9-1.35l-5.32.02-3.2-.02a2.3 2.3 0 0 0-2.28 2.3L6.9 10.5l10.38.02a2.24 2.24 0 0 0 2.32-2.25v-1.05zM17.28 12.7a2.24 2.24 0 0 1-2.32 2.25L6.9 14.93v1.32a2.3 2.3 0 0 0 2.28 2.3l8.52.02 5.32.02a2.23 2.23 0 0 0 1.9-1.35l.02-1.05a2.24 2.24 0 0 0-2.32-2.25l-5.36-.02z"/></svg>
-                    <span>Ավելացնել Google Wallet-ում</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Right Panel: Preview -->
-        <div class="w-full lg:w-2/3 xl:w-3/4 bg-gray-900 flex flex-col items-center justify-center p-4 sm:p-8 relative">
-            <div class="w-full max-w-sm h-[500px] pass-container">
-                <div class="w-full h-full pass-flipper">
-                    <!-- Pass Front -->
-                    <div id="pass-preview-front" class="w-full h-full rounded-2xl shadow-2xl transition-colors duration-500 pass-face pass-front flex flex-col" style="background-color: #b98e60;">
-                        <div class="p-4 flex-shrink-0">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden"><img id="pass-logo-img" src="https://placehold.co/40x40/FFFFFF/000000?text=Logo" alt="Logo" class="object-cover w-full h-full"></div>
-                                    <h3 id="pass-logo-text" class="font-semibold" style="color: #ffffff;">Coffee House</h3>
-                                </div>
-                                <button class="text-white opacity-80 info-btn"><i class="fas fa-info-circle"></i></button>
-                            </div>
-                            <div class="flex justify-between items-end mt-8">
-                                <div>
-                                     <p id="pass-primary-label" class="text-xs uppercase tracking-wider" style="color: #ffffff;">Անուն</p>
-                                     <p id="pass-primary-value" class="text-2xl" style="color: #ffffff;">Անուն Ազգանուն</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="border-t-2 border-dashed border-white border-opacity-30 my-2 flex-shrink-0"></div>
-                        <div id="pass-secondary-fields" class="p-4 grid grid-cols-2 gap-4 flex-shrink-0">
-                             <div class="text-left">
-                                <p class="pass-secondary-label text-xs uppercase tracking-wider" style="color: #ffffff;">Քարտի համար</p>
-                                <p class="pass-secondary-value text-lg" style="color: #ffffff;">ai-123456</p>
-                            </div>
-                        </div>
-                        <div class="flex-grow"></div>
-                        <div id="pass-barcode-area" class="bg-white p-4 flex flex-col items-center justify-center rounded-b-2xl mt-auto flex-shrink-0">
-                            <img id="pass-barcode-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://aiqezban.ai" alt="Barcode" class="w-32 h-32">
-                            <p id="pass-barcode-alt-text" class="text-xs text-gray-600 mt-2">https://aiqezban.ai</p>
-                        </div>
-                    </div>
-                    <!-- Pass Back -->
-                    <div id="pass-preview-back" class="w-full h-full rounded-2xl shadow-2xl transition-colors duration-500 pass-face pass-back p-6 overflow-y-auto" style="background-color: #b98e60;">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-semibold" style="color: #ffffff;">Սպասարկող ընկերություն</h3>
-                            <button id="close-back-view-btn" class="text-white opacity-80"><i class="fas fa-times"></i></button>
-                        </div>
-                        <div id="pass-back-fields-content" class="space-y-4">
-                            <!-- Content will be generated by JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <button id="flip-btn" class="absolute top-4 right-4 lg:top-8 lg:right-8 bg-gray-700 hover:bg-gray-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition">
-                <i class="fas fa-sync-alt"></i>
-            </button>
-        </div>
+<body>
+  <div class="wrapper">
+    <div class="top-bar">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabToSql" data-mode="toSql"></button>
+        <button type="button" class="mode-tab" id="tabFromSql" data-mode="fromSql"></button>
+      </div>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="hy">Հայ</button>
+        <button type="button" class="lang-btn" data-lang="en">Eng</button>
+      </div>
     </div>
 
-    <!-- Modal -->
-    <div id="modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center hidden z-50 p-4">
-        <div class="bg-gray-800 rounded-lg shadow-xl p-8 max-w-md w-full text-center">
-            <h2 id="modal-title" class="text-2xl font-bold mb-4 text-white"></h2>
-            <p id="modal-text" class="text-gray-300 mb-6"></p>
-            <button id="close-modal-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300">Լավ</button>
+    <div class="card">
+      <div class="step-header">
+        <span class="step-badge">1</span>
+        <span class="step-title" id="step1Title"></span>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" hidden />
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+          <path d="M12 13v8" />
+          <path d="m9 16 3-3 3 3" />
+        </svg>
+        <div class="dropzone-main-text">
+          <span class="dropzone-link" id="clickToUpload"></span>
+          <span id="orDragDrop"></span>
         </div>
+        <div class="dropzone-sub-text" id="supportedFormatsText"></div>
+        <div id="fileInfoContainer"></div>
+      </div>
+
+      <div class="step-header">
+        <span class="step-badge">2</span>
+        <span class="step-title" id="step2Title"></span>
+      </div>
+
+      <div class="format-grid" id="formatGrid"></div>
+
+      <div class="cta-actions">
+        <button type="button" class="convert-btn" id="convertBtn" disabled></button>
+        <button type="button" class="clear-btn" id="clearBtn"></button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-header">
+          <span class="result-title" id="resultTitle"></span>
+          <div class="result-actions">
+            <button type="button" class="action-btn" id="copyBtn"></button>
+            <button type="button" class="action-btn primary" id="downloadBtn"></button>
+          </div>
+        </div>
+        <textarea class="result-preview" id="resultPreview" readonly></textarea>
+      </div>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const getEl = (id) => document.getElementById(id);
-
-            // --- ELEMENTS ---
-            const passContainer = document.querySelector('.pass-container');
-            const passPreviewFront = getEl('pass-preview-front');
-            const passPreviewBack = getEl('pass-preview-back');
-            const passLogoText = getEl('pass-logo-text');
-            const passPrimaryLabel = getEl('pass-primary-label');
-            const passPrimaryValue = getEl('pass-primary-value');
-            const passSecondaryFieldsContainer = getEl('pass-secondary-fields');
-            const passBackFieldsContent = getEl('pass-back-fields-content');
-            const passBarcodeImg = getEl('pass-barcode-img');
-            const passBarcodeAltText = getEl('pass-barcode-alt-text');
-            const passLogoImg = getEl('pass-logo-img');
-
-            // --- FORM INPUTS ---
-            const controlsPanel = document.querySelector('.w-full.lg\\:w-1\\/3');
-            const logoTextInput = getEl('logo-text');
-            const bgColorInput = getEl('bg-color');
-            const textColorInput = getEl('text-color');
-            const labelColorInput = getEl('label-color');
-            const primaryLabelInput = getEl('primary-label');
-            const primaryValueInput = getEl('primary-value');
-            const backFieldsFormContainer = getEl('back-fields-container');
-            const barcodeTypeInput = getEl('barcode-type');
-            const barcodeValueInput = getEl('barcode-value');
-            const logoUploadInput = getEl('logo-upload');
-            
-            // --- BUTTONS ---
-            const flipBtn = getEl('flip-btn');
-            const closeBackViewBtn = getEl('close-back-view-btn');
-            const appleWalletBtn = getEl('apple-wallet-btn');
-            const googleWalletBtn = getEl('google-wallet-btn');
-
-            // --- MODAL ---
-            const modal = getEl('modal');
-            const modalTitle = getEl('modal-title');
-            const modalText = getEl('modal-text');
-            const closeModalBtn = getEl('close-modal-btn');
-
-            // --- HELPER FUNCTIONS ---
-            const hexToRgb = (hex) => {
-                let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-                return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)] : [255, 255, 255];
-            };
-
-            const downloadJson = (filename, object) => {
-                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(object, null, 2));
-                const downloadAnchorNode = document.createElement('a');
-                downloadAnchorNode.setAttribute("href", dataStr);
-                downloadAnchorNode.setAttribute("download", filename);
-                document.body.appendChild(downloadAnchorNode);
-                downloadAnchorNode.click();
-                downloadAnchorNode.remove();
-            };
-
-            // --- CORE FUNCTIONS ---
-            const updatePreview = () => {
-                updateColors();
-                updateFrontFields();
-                updateBackFields();
-                updateBarcodePreview();
-            };
-
-            const updateColors = () => {
-                const bgColor = bgColorInput.value;
-                const textColor = textColorInput.value;
-                const labelColor = labelColorInput.value;
-
-                [passPreviewFront, passPreviewBack].forEach(el => el.style.backgroundColor = bgColor);
-                
-                document.querySelectorAll('#pass-logo-text, #pass-primary-value, .pass-secondary-value, #pass-preview-back h3, .back-field-value')
-                    .forEach(el => el.style.color = textColor);
-                
-                document.querySelectorAll('#pass-primary-label, .pass-secondary-label, .back-field-label')
-                    .forEach(el => el.style.color = labelColor);
-            };
-
-            const updateFrontFields = () => {
-                passLogoText.textContent = logoTextInput.value;
-                passPrimaryLabel.textContent = primaryLabelInput.value;
-                passPrimaryValue.textContent = primaryValueInput.value;
-
-                passSecondaryFieldsContainer.innerHTML = '';
-                const secondaryLabel = document.querySelector('.secondary-label').value;
-                const secondaryValue = document.querySelector('.secondary-value').value;
-                if (secondaryLabel && secondaryValue) {
-                    passSecondaryFieldsContainer.innerHTML = `
-                        <div class="text-left">
-                            <p class="pass-secondary-label text-xs uppercase tracking-wider">${secondaryLabel}</p>
-                            <p class="pass-secondary-value text-lg">${secondaryValue}</p>
-                        </div>`;
-                }
-            };
-            
-            const updateBackFields = () => {
-                passBackFieldsContent.innerHTML = '';
-                const fieldGroups = backFieldsFormContainer.querySelectorAll('.flex');
-                fieldGroups.forEach(group => {
-                    const label = group.querySelector('.back-label').value;
-                    const value = group.querySelector('.back-value').value;
-                    if (label && value) {
-                        const fieldHTML = `
-                            <div>
-                                <p class="back-field-label text-xs uppercase tracking-wider">${label}</p>
-                                <p class="back-field-value text-lg break-words">${value}</p>
-                            </div>`;
-                        passBackFieldsContent.innerHTML += fieldHTML;
-                    }
-                });
-            };
-
-            const updateBarcodePreview = () => {
-                const barcodeValue = barcodeValueInput.value;
-                if (barcodeValue) {
-                    passBarcodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(barcodeValue)}`;
-                    passBarcodeAltText.textContent = barcodeValue;
-                    passBarcodeImg.hidden = false;
-                    passBarcodeAltText.hidden = false;
-                } else {
-                    passBarcodeImg.hidden = true;
-                    passBarcodeAltText.hidden = true;
-                }
-            };
-
-            const handleLogoUpload = (event) => {
-                const file = event.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => { passLogoImg.src = e.target.result; };
-                    reader.readAsDataURL(file);
-                }
-            };
-            
-            const flipCard = () => passContainer.classList.toggle('is-flipped');
-
-            const showModal = (title, text) => {
-                modalTitle.textContent = title;
-                modalText.textContent = text;
-                modal.classList.remove('hidden');
-            };
-            
-            // --- DOWNLOAD FUNCTIONS ---
-            const downloadApplePassData = () => {
-                const [rBg, gBg, bBg] = hexToRgb(bgColorInput.value);
-                const [rFg, gFg, bFg] = hexToRgb(textColorInput.value);
-                const [rLg, gLg, bLg] = hexToRgb(labelColorInput.value);
-
-                const secondaryFields = [];
-                if (document.querySelector('.secondary-label').value) {
-                    secondaryFields.push({
-                        key: "secondary-1",
-                        label: document.querySelector('.secondary-label').value,
-                        value: document.querySelector('.secondary-value').value
-                    });
-                }
-
-                const backFields = [];
-                backFieldsFormContainer.querySelectorAll('.flex').forEach((group, index) => {
-                    const label = group.querySelector('.back-label').value;
-                    const value = group.querySelector('.back-value').value;
-                    if (label && value) {
-                        backFields.push({ key: `back-${index}`, label, value });
-                    }
-                });
-
-                const passData = {
-                  formatVersion: 1,
-                  passTypeIdentifier: "pass.com.example.storecard",
-                  serialNumber: "E5982H-I2",
-                  teamIdentifier: "A9B421351G",
-                  webServiceURL: "https://example.com/passes/",
-                  authenticationToken: "vxwxd7J8AlNNFPS8k0a0FfUFtq0ewzFdc",
-                  organizationName: logoTextInput.value,
-                  description: "My Awesome Store Card",
-                  logoText: logoTextInput.value,
-                  foregroundColor: `rgb(${rFg}, ${gFg}, ${bFg})`,
-                  backgroundColor: `rgb(${rBg}, ${gBg}, ${bBg})`,
-                  labelColor: `rgb(${rLg}, ${gLg}, ${bLg})`,
-                  storeCard: {
-                    primaryFields: [{
-                      key: "primary",
-                      label: primaryLabelInput.value,
-                      value: primaryValueInput.value
-                    }],
-                    secondaryFields: secondaryFields,
-                    backFields: backFields
-                  },
-                  barcode: {
-                    message: barcodeValueInput.value,
-                    format: barcodeTypeInput.value,
-                    messageEncoding: "iso-8859-1"
-                  }
-                };
-                downloadJson('pass.json', passData);
-                showModal('Apple Pass Տվյալներ (pass.json)', 'Ներբեռնվեց "pass.json" ֆայլը։ Այն սահմանում է քարտի պարունակությունը։ Իրական .pkpass ֆայլ ստեղծելու համար այս JSON-ը պետք է փաթեթավորվի նկարների, մանիֆեստի և սերվերի վրա գտնվող Apple Developer-ի հավաստագրով ստորագրության հետ։');
-            };
-
-            const downloadGooglePassData = () => {
-                const issuerId = "3388000000012345678";
-                const classId = `${issuerId}.${logoTextInput.value.replace(/\s/g, '') || 'TestClass'}`;
-                const objectId = `${issuerId}.${primaryValueInput.value.replace(/\s/g, '') || 'TestObject'}`;
-
-                const textModulesData = [];
-                backFieldsFormContainer.querySelectorAll('.flex').forEach(group => {
-                    const header = group.querySelector('.back-label').value;
-                    const body = group.querySelector('.back-value').value;
-                    if (header && body) {
-                        textModulesData.push({ header, body, id: `text-${header.replace(/\s/g, '')}` });
-                    }
-                });
-
-                const googlePassObject = {
-                    "iss": "your-service-account@developer.gserviceaccount.com",
-                    "aud": "google",
-                    "typ": "savetowallet",
-                    "origins": [],
-                    "payload": {
-                        "loyaltyObjects": [{
-                            "id": objectId,
-                            "classId": classId,
-                            "state": "ACTIVE",
-                            "heroImage": {
-                                "sourceUri": { "uri": "https://placehold.co/1032x336" },
-                                "contentDescription": { "defaultValue": { "language": "en-US", "value": "Hero image description" } }
-                            },
-                            "textModulesData": textModulesData,
-                            "barcode": {
-                                "type": barcodeTypeInput.value === 'PKBarcodeFormatQR' ? 'QR_CODE' : 'CODE_128',
-                                "value": barcodeValueInput.value,
-                                "alternateText": primaryValueInput.value
-                            },
-                            "accountId": primaryValueInput.value,
-                            "loyaltyPoints": {
-                                "label": "Points",
-                                "balance": { "string": "500" },
-                            }
-                        }]
-                    }
-                };
-
-                downloadJson('google-wallet-object.json', googlePassObject);
-                showModal('Google Wallet Object', 'Ներբեռնվեց "google-wallet-object.json" ֆայլը։ Սա այն օբյեկտի օրինակ է, որը պետք է ստորագրվի ձեր սերվերի վրա՝ Google Cloud-ի հաշվի միջոցով, որպեսզի ստեղծվի վավեր "Add to Google Wallet" հղում։');
-            };
-
-            // --- EVENT LISTENERS ---
-            controlsPanel.addEventListener('input', updatePreview);
-            logoUploadInput.addEventListener('change', handleLogoUpload);
-            
-            // Flip functionality
-            flipBtn.addEventListener('click', flipCard);
-            document.querySelectorAll('.info-btn').forEach(btn => btn.addEventListener('click', flipCard));
-            closeBackViewBtn.addEventListener('click', flipCard);
-            
-            // Download functionality
-            appleWalletBtn.addEventListener('click', downloadApplePassData);
-            googleWalletBtn.addEventListener('click', downloadGooglePassData);
-            
-            // Modal close
-            closeModalBtn.addEventListener('click', () => modal.classList.add('hidden'));
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) modal.classList.add('hidden');
-            });
-
-            // --- INITIAL CALL ---
-            updatePreview();
-        });
-    </script>
-
-<!-- Ֆութեր բաժինը սկսվում է այստեղ -->
-<footer class="bg-slate-900 text-white text-center py-4 mt-8">
-  <div class="container mx-auto">
-    <!-- Վերևի գիծը -->
-    <hr class="border-t border-slate-700 mb-4" />
-    
-    <!-- Ֆութերի տեքստը -->
-    <p class="text-sm">
-      Copyright 2025 | Powered by՝ <a href="https://aiqezbanai.github.io" target="_blank" class="text-blue-400 hover:underline">Ai Qez Ban</a>
-    </p>
   </div>
-</footer>
-<!-- Ֆութեր բաժինը ավարտվում է այստեղ -->
+
+  <div class="error-modal-overlay" id="errorModalOverlay" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+    <div class="error-modal">
+      <div class="error-modal-header">
+        <span class="error-modal-title" id="errorModalTitle"></span>
+        <button type="button" class="error-modal-close" id="errorModalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="error-modal-body" id="errorModalBody"></div>
+      <div class="error-modal-footer">
+        <button type="button" class="error-modal-btn" id="errorModalOk"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      hy: {
+        tabToSql: "CSV, TSV, TXT → SQL",
+        tabFromSql: "SQL → CSV, TSV, TXT",
+        step1: "Վերբեռնեք ձեր ֆայլը",
+        clickUpload: "Սեղմեք վերբեռնելու համար",
+        orDrag: " կամ քաշեք և գցեք այստեղ",
+        subToSql: "CSV, TSV, TXT (UTF-8 / հայերենի աջակցությամբ)",
+        subFromSql: "MySQL, PostgreSQL, Oracle, SQL Server, SQLite, DuckDB (.sql, .mysql, .pgsql, .psql, .plsql, .tsql, .sqlite, .sqlite3, .db, .duckdb)",
+        step2: "Ընտրեք նպատակային ձևաչափը",
+        convertTo: "Փոխարկել՝ ",
+        clear: "Մաքրել",
+        resultReady: "Փոխարկված արդյունք",
+        copy: "Պատճենել",
+        copied: "Պատճենված է",
+        download: "Ներբեռնել ֆայլը",
+        errTitle: "Սխալի պատուհան",
+        errClose: "Փակել",
+        errEmpty: "Ֆայլը դատարկ է կամ հնարավոր չէ կարդալ տվյալները։",
+        errNoInsert: "SQL ֆայլում INSERT INTO տվյալներ չեն հայտնաբերվել։",
+        errInvalidExtToSql: "Սխալ ձևաչափ։ Թույլատրվում են միայն CSV, TSV և TXT ձևաչափի ֆայլեր։",
+        errInvalidExtFromSql: "Սխալ ձևաչափ։ Թույլատրվում են միայն MySQL, PostgreSQL, Oracle, SQL Server, SQLite և DuckDB ձևաչափի ֆայլեր։"
+      },
+      en: {
+        tabToSql: "CSV, TSV, TXT → SQL",
+        tabFromSql: "SQL → CSV, TSV, TXT",
+        step1: "Upload your file",
+        clickUpload: "Click to upload",
+        orDrag: " or drag and drop",
+        subToSql: "CSV, TSV, TXT (UTF-8 / Armenian supported)",
+        subFromSql: "MySQL, PostgreSQL, Oracle, SQL Server, SQLite, DuckDB (.sql, .mysql, .pgsql, .psql, .plsql, .tsql, .sqlite, .sqlite3, .db, .duckdb)",
+        step2: "Choose target format",
+        convertTo: "Convert to ",
+        clear: "Clear",
+        resultReady: "Converted Output",
+        copy: "Copy",
+        copied: "Copied",
+        download: "Download File",
+        errTitle: "Error Window",
+        errClose: "Close",
+        errEmpty: "The file is empty or cannot be parsed.",
+        errNoInsert: "No INSERT INTO statements found in the SQL file.",
+        errInvalidExtToSql: "Invalid format. Only CSV, TSV, and TXT files are allowed.",
+        errInvalidExtFromSql: "Invalid format. Only MySQL, PostgreSQL, Oracle, SQL Server, SQLite, and DuckDB files are allowed."
+      }
+    };
+
+    const TARGETS = {
+      toSql: [
+        { id: "mysql", label: "MySQL", ext: "sql" },
+        { id: "postgresql", label: "PostgreSQL", ext: "sql" },
+        { id: "oracle", label: "Oracle", ext: "sql" },
+        { id: "sqlserver", label: "SQL Server", ext: "sql" },
+        { id: "sqlite", label: "SQLite", ext: "sql" },
+        { id: "duckdb", label: "DuckDB", ext: "sql" }
+      ],
+      fromSql: [
+        { id: "csv", label: "CSV", ext: "csv" },
+        { id: "tsv", label: "TSV", ext: "tsv" },
+        { id: "txt", label: "TXT", ext: "txt" }
+      ]
+    };
+
+    let state = {
+      lang: "hy",
+      mode: "toSql",
+      target: "sqlite",
+      fileName: "",
+      fileContent: "",
+      outputContent: "",
+      outputExt: "sql"
+    };
+
+    const el = {
+      tabToSql: document.getElementById("tabToSql"),
+      tabFromSql: document.getElementById("tabFromSql"),
+      step1Title: document.getElementById("step1Title"),
+      clickToUpload: document.getElementById("clickToUpload"),
+      orDragDrop: document.getElementById("orDragDrop"),
+      supportedFormatsText: document.getElementById("supportedFormatsText"),
+      fileInfoContainer: document.getElementById("fileInfoContainer"),
+      step2Title: document.getElementById("step2Title"),
+      formatGrid: document.getElementById("formatGrid"),
+      convertBtn: document.getElementById("convertBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      statusMsg: document.getElementById("statusMsg"),
+      resultBox: document.getElementById("resultBox"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultPreview: document.getElementById("resultPreview"),
+      copyBtn: document.getElementById("copyBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      errorModalOverlay: document.getElementById("errorModalOverlay"),
+      errorModalTitle: document.getElementById("errorModalTitle"),
+      errorModalBody: document.getElementById("errorModalBody"),
+      errorModalClose: document.getElementById("errorModalClose"),
+      errorModalOk: document.getElementById("errorModalOk")
+    };
+
+    function renderUI() {
+      const t = i18n[state.lang];
+      document.documentElement.lang = state.lang;
+
+      el.tabToSql.textContent = t.tabToSql;
+      el.tabFromSql.textContent = t.tabFromSql;
+      el.tabToSql.classList.toggle("active", state.mode === "toSql");
+      el.tabFromSql.classList.toggle("active", state.mode === "fromSql");
+
+      el.step1Title.textContent = t.step1;
+      el.clickToUpload.textContent = t.clickUpload;
+      el.orDragDrop.textContent = t.orDrag;
+      el.supportedFormatsText.textContent = state.mode === "toSql" ? t.subToSql : t.subFromSql;
+      el.fileInput.accept = state.mode === "toSql"
+        ? ".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+        : ".sql,.mysql,.pgsql,.psql,.plsql,.tsql,.sqlite,.sqlite3,.db,.duckdb,application/sql";
+
+      el.step2Title.textContent = t.step2;
+      el.clearBtn.textContent = t.clear;
+      el.resultTitle.textContent = t.resultReady;
+      el.copyBtn.textContent = t.copy;
+      el.downloadBtn.textContent = t.download;
+      el.errorModalTitle.textContent = t.errTitle;
+      el.errorModalOk.textContent = t.errClose;
+
+      const list = TARGETS[state.mode];
+      el.formatGrid.className = state.mode === "fromSql" ? "format-grid cols-3" : "format-grid";
+      el.formatGrid.innerHTML = "";
+
+      list.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "format-btn" + (state.target === item.id ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          state.target = item.id;
+          state.outputExt = item.ext;
+          renderUI();
+        });
+        el.formatGrid.appendChild(btn);
+      });
+
+      const selectedObj = list.find((x) => x.id === state.target) || list[0];
+      el.convertBtn.textContent = t.convertTo + selectedObj.label;
+      el.convertBtn.disabled = !state.fileContent;
+
+      if (state.fileName) {
+        el.fileInfoContainer.innerHTML = `<div class="file-info">📄 ${escapeHtml(state.fileName)}</div>`;
+      } else {
+        el.fileInfoContainer.innerHTML = "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function showError(msg) {
+      el.statusMsg.textContent = msg;
+      el.statusMsg.classList.add("visible");
+      el.resultBox.classList.remove("visible");
+      el.errorModalTitle.textContent = i18n[state.lang].errTitle;
+      el.errorModalOk.textContent = i18n[state.lang].errClose;
+      el.errorModalBody.textContent = msg;
+      el.errorModalOverlay.classList.add("visible");
+    }
+
+    function closeErrorModal() {
+      el.errorModalOverlay.classList.remove("visible");
+    }
+
+    function clearStatus() {
+      el.statusMsg.textContent = "";
+      el.statusMsg.classList.remove("visible");
+      closeErrorModal();
+    }
+
+    function clearAll() {
+      state.fileName = "";
+      state.fileContent = "";
+      state.outputContent = "";
+      el.fileInput.value = "";
+      el.resultPreview.value = "";
+      el.resultBox.classList.remove("visible");
+      clearStatus();
+      renderUI();
+    }
+
+    function decodeFileBuffer(buffer) {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return new TextDecoder("utf-16le").decode(bytes);
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return new TextDecoder("utf-16be").decode(bytes);
+      }
+      const utf8Text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+      return utf8Text.replace(/^\uFEFF/, "");
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      clearStatus();
+      const parts = file.name.split(".");
+      const ext = parts.length > 1 ? parts.pop().toLowerCase() : "";
+      const validExts = state.mode === "toSql"
+        ? ["csv", "tsv", "txt"]
+        : ["sql", "mysql", "pgsql", "psql", "plsql", "tsql", "sqlite", "sqlite3", "db", "duckdb"];
+
+      if (!validExts.includes(ext)) {
+        el.fileInput.value = "";
+        showError(state.mode === "toSql" ? i18n[state.lang].errInvalidExtToSql : i18n[state.lang].errInvalidExtFromSql);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = decodeFileBuffer(e.target.result);
+        state.fileName = file.name;
+        state.fileContent = text;
+        el.resultBox.classList.remove("visible");
+        renderUI();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function detectDelimiter(text, fileName) {
+      const ext = fileName.split(".").pop().toLowerCase();
+      if (ext === "tsv") return "\t";
+      const firstLine = text.split(/\r?\n/).find((l) => l.trim().length > 0) || "";
+      const counts = {
+        ",": (firstLine.match(/,/g) || []).length,
+        "\t": (firstLine.match(/\t/g) || []).length,
+        ";": (firstLine.match(/;/g) || []).length,
+        "|": (firstLine.match(/\|/g) || []).length
+      };
+      let best = ",";
+      let max = 0;
+      for (const [delim, count] of Object.entries(counts)) {
+        if (count > max) {
+          max = count;
+          best = delim;
+        }
+      }
+      return best;
+    }
+
+    function parseDelimitedText(text, delimiter) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter((r) => !(r.length === 1 && r[0].trim() === ""));
+    }
+
+    function sanitizeIdentifier(name, fallback) {
+      const cleaned = name
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/[^\p{L}\p{N}_]/gu, "");
+      if (!cleaned) return fallback;
+      if (/^[0-9]/.test(cleaned)) return "col_" + cleaned;
+      return cleaned;
+    }
+
+    function quoteIdent(ident, dialect) {
+      if (dialect === "mysql") return "`" + ident.replace(/`/g, "``") + "`";
+      if (dialect === "sqlserver") return "[" + ident.replace(/]/g, "]]") + "]";
+      return '"' + ident.replace(/"/g, '""') + '"';
+    }
+
+    function inferColumnTypes(headers, dataRows, dialect) {
+      return headers.map((_, colIdx) => {
+        let isInt = true;
+        let isFloat = true;
+        let hasValue = false;
+
+        for (const r of dataRows) {
+          const val = (r[colIdx] ?? "").trim();
+          if (val === "" || val.toUpperCase() === "NULL") continue;
+          hasValue = true;
+          if (!/^-?\d+$/.test(val)) isInt = false;
+          if (!/^-?\d+(\.\d+)?$/.test(val)) isFloat = false;
+        }
+
+        if (!hasValue || (!isInt && !isFloat)) {
+          if (dialect === "mysql") return "TEXT";
+          if (dialect === "oracle") return "NVARCHAR2(1000)";
+          if (dialect === "sqlserver") return "NVARCHAR(MAX)";
+          return "TEXT";
+        }
+        if (isInt) {
+          if (dialect === "oracle") return "NUMBER(19)";
+          return "INTEGER";
+        }
+        if (dialect === "oracle") return "NUMBER(19, 4)";
+        if (dialect === "sqlserver") return "FLOAT";
+        return "REAL";
+      });
+    }
+
+    function formatSqlValue(raw, colType, dialect) {
+      if (raw === undefined || raw === null) return "NULL";
+      const trimmed = raw.trim();
+      if (trimmed === "" || trimmed.toUpperCase() === "NULL") return "NULL";
+
+      if (colType !== "TEXT" && !colType.startsWith("NVARCHAR")) {
+        if (/^-?\d+(\.\d+)?$/.test(trimmed)) return trimmed;
+      }
+
+      const escaped = raw.replace(/'/g, "''");
+      if (dialect === "sqlserver" || dialect === "oracle") {
+        return `N'${escaped}'`;
+      }
+      return `'${escaped}'`;
+    }
+
+    function convertDelimitedToSql(text, fileName, dialect) {
+      const delimiter = detectDelimiter(text, fileName);
+      const rows = parseDelimitedText(text, delimiter);
+      if (rows.length < 1) throw new Error(i18n[state.lang].errEmpty);
+
+      const baseName = fileName.replace(/\.[^.]+$/, "");
+      const tableName = sanitizeIdentifier(baseName, "converted_table");
+      const rawHeaders = rows[0];
+      const headers = rawHeaders.map((h, i) => sanitizeIdentifier(h, `column_${i + 1}`));
+      const dataRows = rows.slice(1);
+      const colTypes = inferColumnTypes(headers, dataRows, dialect);
+
+      const qTable = quoteIdent(tableName, dialect);
+      const colDefs = headers.map((h, idx) => `  ${quoteIdent(h, dialect)} ${colTypes[idx]}`).join(",\n");
+
+      let sql = "";
+      if (dialect === "mysql") {
+        sql += `CREATE TABLE IF NOT EXISTS ${qTable} (\n${colDefs}\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n`;
+      } else if (dialect === "oracle") {
+        sql += `CREATE TABLE ${qTable} (\n${colDefs}\n);\n\n`;
+      } else if (dialect === "sqlserver") {
+        sql += `CREATE TABLE ${qTable} (\n${colDefs}\n);\n\n`;
+      } else {
+        sql += `CREATE TABLE IF NOT EXISTS ${qTable} (\n${colDefs}\n);\n\n`;
+      }
+
+      if (dataRows.length === 0) return sql.trim();
+
+      const qCols = headers.map((h) => quoteIdent(h, dialect)).join(", ");
+
+      if (dialect === "oracle") {
+        const lines = dataRows.map((r) => {
+          const vals = headers.map((_, idx) => formatSqlValue(r[idx], colTypes[idx], dialect)).join(", ");
+          return `INSERT INTO ${qTable} (${qCols}) VALUES (${vals});`;
+        });
+        sql += lines.join("\n");
+      } else {
+        const valueLines = dataRows.map((r) => {
+          const vals = headers.map((_, idx) => formatSqlValue(r[idx], colTypes[idx], dialect)).join(", ");
+          return `  (${vals})`;
+        });
+        sql += `INSERT INTO ${qTable} (${qCols}) VALUES\n${valueLines.join(",\n")};`;
+      }
+
+      return sql;
+    }
+
+    function splitTopLevelCommas(str) {
+      const items = [];
+      let current = "";
+      let inSingle = false;
+      let inDouble = false;
+      let inBacktick = false;
+      let inBracket = false;
+      let depth = 0;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const next = str[i + 1];
+
+        if (inSingle) {
+          current += ch;
+          if (ch === "'" && next === "'") {
+            current += next;
+            i++;
+          } else if (ch === "'") {
+            inSingle = false;
+          }
+          continue;
+        }
+        if (inDouble) {
+          current += ch;
+          if (ch === '"' && next === '"') {
+            current += next;
+            i++;
+          } else if (ch === '"') {
+            inDouble = false;
+          }
+          continue;
+        }
+        if (inBacktick) {
+          current += ch;
+          if (ch === "`") inBacktick = false;
+          continue;
+        }
+        if (inBracket) {
+          current += ch;
+          if (ch === "]") inBracket = false;
+          continue;
+        }
+
+        if (ch === "'") {
+          inSingle = true;
+          current += ch;
+        } else if (ch === '"') {
+          inDouble = true;
+          current += ch;
+        } else if (ch === "`") {
+          inBacktick = true;
+          current += ch;
+        } else if (ch === "[") {
+          inBracket = true;
+          current += ch;
+        } else if (ch === "(") {
+          depth++;
+          current += ch;
+        } else if (ch === ")") {
+          depth--;
+          current += ch;
+        } else if (ch === "," && depth === 0) {
+          items.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim().length > 0) items.push(current.trim());
+      return items;
+    }
+
+    function extractTupleGroups(valuesPart) {
+      const tuples = [];
+      let inSingle = false;
+      let depth = 0;
+      let start = -1;
+
+      for (let i = 0; i < valuesPart.length; i++) {
+        const ch = valuesPart[i];
+        const next = valuesPart[i + 1];
+
+        if (inSingle) {
+          if (ch === "'" && next === "'") {
+            i++;
+          } else if (ch === "'") {
+            inSingle = false;
+          }
+          continue;
+        }
+
+        if (ch === "'") {
+          inSingle = true;
+        } else if (ch === "(") {
+          if (depth === 0) start = i + 1;
+          depth++;
+        } else if (ch === ")") {
+          depth--;
+          if (depth === 0 && start !== -1) {
+            tuples.push(valuesPart.slice(start, i));
+            start = -1;
+          }
+        }
+      }
+      return tuples;
+    }
+
+    function unquoteSqlLiteral(token) {
+      let t = token.trim();
+      if (/^null$/i.test(t)) return "";
+      if (/^N'/i.test(t) && t.endsWith("'")) {
+        return t.slice(2, -1).replace(/''/g, "'");
+      }
+      if (t.startsWith("'") && t.endsWith("'")) {
+        return t.slice(1, -1).replace(/''/g, "'");
+      }
+      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("`") && t.endsWith("`"))) {
+        return t.slice(1, -1);
+      }
+      if (t.startsWith("[") && t.endsWith("]")) {
+        return t.slice(1, -1);
+      }
+      return t;
+    }
+
+    function parseSqlToRows(sqlText) {
+      const cleaned = sqlText
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/--.*$/gm, "");
+
+      const insertRegex = /INSERT\s+INTO\s+([^\s(]+)\s*(?:\(([^)]+)\))?\s*VALUES\s*([\s\S]*?);/gi;
+      let match;
+      let headers = null;
+      const rows = [];
+
+      while ((match = insertRegex.exec(cleaned)) !== null) {
+        const colsRaw = match[2];
+        const valuesPart = match[3];
+
+        if (!headers && colsRaw) {
+          headers = splitTopLevelCommas(colsRaw).map((c) => unquoteSqlLiteral(c));
+        }
+
+        const tuples = extractTupleGroups(valuesPart);
+        for (const tupleStr of tuples) {
+          const rawVals = splitTopLevelCommas(tupleStr);
+          const parsedVals = rawVals.map((v) => unquoteSqlLiteral(v));
+          rows.push(parsedVals);
+        }
+      }
+
+      if (rows.length === 0) {
+        throw new Error(i18n[state.lang].errNoInsert);
+      }
+
+      if (!headers) {
+        headers = rows[0].map((_, i) => `column_${i + 1}`);
+      }
+
+      return [headers, ...rows];
+    }
+
+    function serializeRows(rows, targetFormat) {
+      const sep = targetFormat === "csv" ? "," : "\t";
+      return rows
+        .map((row) =>
+          row
+            .map((cell) => {
+              const str = String(cell ?? "");
+              if (
+                str.includes(sep) ||
+                str.includes('"') ||
+                str.includes("\n") ||
+                str.includes("\r")
+              ) {
+                return `"${str.replace(/"/g, '""')}"`;
+              }
+              return str;
+            })
+            .join(sep)
+        )
+        .join("\r\n");
+    }
+
+    function runConversion() {
+      clearStatus();
+      try {
+        if (!state.fileContent || !state.fileContent.trim()) {
+          throw new Error(i18n[state.lang].errEmpty);
+        }
+
+        if (state.mode === "toSql") {
+          state.outputContent = convertDelimitedToSql(state.fileContent, state.fileName, state.target);
+          state.outputExt = "sql";
+        } else {
+          const rows = parseSqlToRows(state.fileContent);
+          state.outputContent = serializeRows(rows, state.target);
+          state.outputExt = state.target;
+        }
+
+        el.resultPreview.value = state.outputContent;
+        el.resultBox.classList.add("visible");
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lang = btn.dataset.lang;
+        renderUI();
+      });
+    });
+
+    [el.tabToSql, el.tabFromSql].forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const nextMode = tab.dataset.mode;
+        if (state.mode === nextMode) return;
+        state.mode = nextMode;
+        state.target = nextMode === "toSql" ? "sqlite" : "csv";
+        state.outputExt = nextMode === "toSql" ? "sql" : "csv";
+        state.fileName = "";
+        state.fileContent = "";
+        state.outputContent = "";
+        el.fileInput.value = "";
+        el.resultBox.classList.remove("visible");
+        clearStatus();
+        renderUI();
+      });
+    });
+
+    el.dropzone.addEventListener("click", () => el.fileInput.click());
+
+    el.fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    el.dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.add("dragover");
+    });
+
+    el.dropzone.addEventListener("dragleave", () => {
+      el.dropzone.classList.remove("dragover");
+    });
+
+    el.dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    el.convertBtn.addEventListener("click", runConversion);
+    el.clearBtn.addEventListener("click", clearAll);
+
+    el.errorModalClose.addEventListener("click", closeErrorModal);
+    el.errorModalOk.addEventListener("click", closeErrorModal);
+    el.errorModalOverlay.addEventListener("click", (e) => {
+      if (e.target === el.errorModalOverlay) closeErrorModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.errorModalOverlay.classList.contains("visible")) {
+        closeErrorModal();
+      }
+    });
+
+    el.copyBtn.addEventListener("click", async () => {
+      if (!state.outputContent) return;
+      await navigator.clipboard.writeText(state.outputContent);
+      const t = i18n[state.lang];
+      el.copyBtn.textContent = t.copied;
+      setTimeout(() => {
+        el.copyBtn.textContent = t.copy;
+      }, 1500);
+    });
+
+    el.downloadBtn.addEventListener("click", () => {
+      if (!state.outputContent) return;
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + state.outputContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const baseName = (state.fileName || "converted").replace(/\.[^.]+$/, "");
+      a.href = url;
+      a.download = `${baseName}_${state.target}.${state.outputExt}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    renderUI();
+  </script>
 </body>
 </html>
