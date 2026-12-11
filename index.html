@@ -2,7 +2,7 @@
 <html lang="hy">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Smart Converter</title>
   <style>
     :root {
@@ -30,6 +30,12 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html,
+    body {
+      touch-action: manipulation;
+      overflow-x: hidden;
     }
 
     body {
@@ -475,6 +481,10 @@
 
       .format-grid.cols-3 {
         grid-template-columns: repeat(3, 1fr);
+      }
+
+      .result-preview {
+        font-size: 16px;
       }
     }
 
@@ -1257,6 +1267,19 @@
       if (e.key === "Escape" && el.errorModalOverlay.classList.contains("visible")) {
         closeErrorModal();
       }
+      if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("wheel", (e) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault());
     });
 
     el.copyBtn.addEventListener("click", async () => {
